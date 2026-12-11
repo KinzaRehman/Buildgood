@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: healthy-lifestyle-companion
+    env: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Set MONGO_URI in the Render dashboard if you want real persistence.
+      # Without it the app runs in in-memory demo mode (habits and the demo
+      # account are seeded, but user progress resets when the service restarts).
+      - key: JWT_SECRET
+        generateValue: true

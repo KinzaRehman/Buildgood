@@ -80,7 +80,7 @@ const HABITS = [
     tagline: "Light for the hard moments.",
     description:
       "Patience is not giving up. It is holding steady, and letting the light in.",
-    hadith: "Patience is light.",
+    hadith: "Endurance is a brightness.",
     hadithSource: "Sahih Muslim 223",
     steps: [
       "When you feel annoyed, pause and count to ten before you speak.",

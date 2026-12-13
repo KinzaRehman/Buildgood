@@ -39,7 +39,51 @@ function publicUser(user) {
     email: user.email,
     activeHabit: user.activeHabit || null,
     memorized: user.memorized || [],
+    friends: user.friends || [],
   };
+}
+
+// Sample community members seeded in demo mode so the leaderboard and feed
+// feel alive for judges. Real signups join the same leaderboard.
+const COMMUNITY_SEED = [
+  { name: "Fatima", habit: "cleanliness", streak: 12, extra: 2, memorized: ["cleanliness","sleep","eating","calm","nawawi-1","nawawi-2","nawawi-3","nawawi-4","nawawi-5","nawawi-6"] },
+  { name: "Yusuf", habit: "sleep", streak: 9, extra: 2, memorized: ["sleep","movement","patience","nawawi-1","nawawi-2","nawawi-3"] },
+  { name: "Maryam", habit: "calm", streak: 7, extra: 2, memorized: ["calm","smiling","nawawi-1","nawawi-7"] },
+  { name: "Bilal", habit: "movement", streak: 5, extra: 3, memorized: ["movement","sleep"] },
+  { name: "Aisha", habit: "eating", streak: 4, extra: 2, memorized: ["eating","nawawi-1"] },
+  { name: "Hamza", habit: "patience", streak: 3, extra: 1, memorized: ["patience"] },
+  { name: "Noor", habit: "smiling", streak: 2, extra: 1, memorized: ["smiling"] },
+  { name: "Ibrahim", habit: "sleep", streak: 1, extra: 1, memorized: [] },
+];
+const POST_SEED = [
+  { name: "Fatima", text: "Day 12 of Cleanliness. Making wudu before bed changed my whole night routine, alhamdulillah.", likes: 6 },
+  { name: "Yusuf", text: "Waking for Fajr got easier when I started sleeping right after Isha. Small step, big difference.", likes: 4 },
+  { name: "Maryam", text: "Memorized Hadith 7 today, the religion is sincere advice. Who else is on the Nawawi path?", likes: 3 },
+];
+
+function xpOf(checkinCount, memorizedCount) {
+  return checkinCount * 10 + memorizedCount * 25;
+}
+
+function leaderboardRows(entries, meId) {
+  return entries
+    .map(({ user, checkins }) => {
+      const mine = user.activeHabit
+        ? checkins.filter((c) => c.habit === user.activeHabit).map((c) => c.date)
+        : [];
+      return {
+        id: String(user.id),
+        name: user.name,
+        activeHabit: user.activeHabit || null,
+        streak: computeStreak(mine),
+        totalCheckins: checkins.length,
+        memorized: (user.memorized || []).length,
+        xp: xpOf(checkins.length, (user.memorized || []).length),
+        isMe: String(user.id) === String(meId),
+      };
+    })
+    .sort((a, b) => b.xp - a.xp || b.streak - a.streak)
+    .map((row, i) => ({ ...row, rank: i + 1 }));
 }
 
 function buildProgress(user, checkins) {
@@ -65,7 +109,9 @@ function createMemoryStore() {
   const users = new Map();
   const byEmail = new Map();
   const checkins = [];
+  const posts = [];
   let nextId = 1;
+  let nextPostId = 1;
 
   return {
     kind: "memory",
@@ -83,6 +129,7 @@ function createMemoryStore() {
         passwordHash,
         activeHabit: null,
         memorized: [],
+        friends: [],
       };
       users.set(user.id, user);
       byEmail.set(email, user);
@@ -144,8 +191,94 @@ function createMemoryStore() {
         for (const offset of [0, -1, -2]) {
           checkins.push({ userId: user.id, habit: "smiling", date: todayStr(offset) });
         }
+        user.friends = [];
+        for (const seed of COMMUNITY_SEED) {
+          const member = {
+            id: String(nextId++),
+            name: seed.name,
+            email: `${seed.name.toLowerCase()}@buildgood.demo`,
+            passwordHash: "seeded-demo-member",
+            activeHabit: seed.habit,
+            memorized: seed.memorized,
+            friends: [],
+          };
+          users.set(member.id, member);
+          byEmail.set(member.email, member);
+          for (let i = 0; i < seed.streak; i++) {
+            checkins.push({ userId: member.id, habit: seed.habit, date: todayStr(-i) });
+          }
+          for (let i = 0; i < seed.extra; i++) {
+            checkins.push({ userId: member.id, habit: seed.habit, date: todayStr(-seed.streak - 2 - i) });
+          }
+          if (["Fatima", "Yusuf", "Maryam"].includes(seed.name)) user.friends.push(member.id);
+        }
+        for (const seed of POST_SEED) {
+          const author = [...users.values()].find((u) => u.name === seed.name);
+          posts.push({
+            id: String(nextPostId++),
+            userId: author.id,
+            name: seed.name,
+            text: seed.text,
+            date: todayStr(),
+            likes: seed.likes,
+            likedBy: [],
+          });
+        }
       }
       return publicUser(user);
+    },
+    async leaderboard(meId) {
+      const entries = [...users.values()].map((user) => ({
+        user,
+        checkins: checkins.filter((c) => c.userId === user.id),
+      }));
+      const me = users.get(meId);
+      return { rows: leaderboardRows(entries, meId), friends: me ? me.friends || [] : [] };
+    },
+    async toggleFriend(meId, friendId) {
+      const me = users.get(meId);
+      if (!me || !users.get(friendId) || meId === friendId) return null;
+      me.friends = me.friends || [];
+      const i = me.friends.indexOf(friendId);
+      if (i >= 0) me.friends.splice(i, 1);
+      else me.friends.push(friendId);
+      return me.friends;
+    },
+    async feed() {
+      const activity = checkins
+        .filter((c) => c.date === todayStr() || c.date === todayStr(-1))
+        .map((c) => {
+          const u = users.get(c.userId);
+          return u ? { name: u.name, habit: c.habit, date: c.date } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => (a.date < b.date ? 1 : -1))
+        .slice(0, 20);
+      return { activity, posts: posts.slice().reverse() };
+    },
+    async createPost(meId, text) {
+      const me = users.get(meId);
+      if (!me) return null;
+      const post = {
+        id: String(nextPostId++),
+        userId: meId,
+        name: me.name,
+        text,
+        date: todayStr(),
+        likes: 0,
+        likedBy: [],
+      };
+      posts.push(post);
+      return post;
+    },
+    async likePost(meId, postId) {
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return null;
+      if (!post.likedBy.includes(meId)) {
+        post.likedBy.push(meId);
+        post.likes += 1;
+      }
+      return post;
     },
   };
 }
@@ -158,6 +291,15 @@ function createMongoStore(mongoose) {
     passwordHash: { type: String, required: true },
     activeHabit: { type: String, default: null },
     memorized: { type: [String], default: [] },
+    friends: { type: [String], default: [] },
+  });
+  const postSchema = new mongoose.Schema({
+    userId: { type: String, required: true },
+    name: { type: String, required: true },
+    text: { type: String, required: true },
+    date: { type: String, required: true },
+    likes: { type: Number, default: 0 },
+    likedBy: { type: [String], default: [] },
   });
   const checkinSchema = new mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
@@ -169,6 +311,7 @@ function createMongoStore(mongoose) {
   const User = mongoose.models.BuildgoodUser || mongoose.model("BuildgoodUser", userSchema);
   const Checkin =
     mongoose.models.BuildgoodCheckin || mongoose.model("BuildgoodCheckin", checkinSchema);
+  const Post = mongoose.models.BuildgoodPost || mongoose.model("BuildgoodPost", postSchema);
 
   function toPublic(doc) {
     return {
@@ -177,6 +320,7 @@ function createMongoStore(mongoose) {
       email: doc.email,
       activeHabit: doc.activeHabit || null,
       memorized: doc.memorized || [],
+      friends: doc.friends || [],
     };
   }
 
@@ -253,6 +397,55 @@ function createMongoStore(mongoose) {
         }
       }
       return toPublic(doc);
+    },
+    async leaderboard(meId) {
+      const docs = await User.find({});
+      const entries = [];
+      for (const doc of docs) {
+        entries.push({ user: toPublic(doc), checkins: await this.listCheckins(String(doc._id)) });
+      }
+      const me = docs.find((d) => String(d._id) === String(meId));
+      return { rows: leaderboardRows(entries, meId), friends: me ? me.friends || [] : [] };
+    },
+    async toggleFriend(meId, friendId) {
+      const me = await User.findById(meId);
+      if (!me || String(meId) === String(friendId)) return null;
+      const friends = me.friends || [];
+      const i = friends.indexOf(friendId);
+      if (i >= 0) friends.splice(i, 1);
+      else friends.push(friendId);
+      me.friends = friends;
+      await me.save();
+      return friends;
+    },
+    async feed() {
+      const recent = await Checkin.find({ date: { $in: [todayStr(), todayStr(-1)] } }).sort({ date: -1 }).limit(20);
+      const activity = [];
+      for (const c of recent) {
+        const u = await User.findById(c.userId);
+        if (u) activity.push({ name: u.name, habit: c.habit, date: c.date });
+      }
+      const postDocs = await Post.find({}).sort({ _id: -1 }).limit(30);
+      return {
+        activity,
+        posts: postDocs.map((p) => ({ id: String(p._id), userId: p.userId, name: p.name, text: p.text, date: p.date, likes: p.likes, likedBy: p.likedBy })),
+      };
+    },
+    async createPost(meId, text) {
+      const me = await User.findById(meId);
+      if (!me) return null;
+      const doc = await Post.create({ userId: String(meId), name: me.name, text, date: todayStr() });
+      return { id: String(doc._id), userId: doc.userId, name: doc.name, text: doc.text, date: doc.date, likes: 0, likedBy: [] };
+    },
+    async likePost(meId, postId) {
+      const doc = await Post.findById(postId);
+      if (!doc) return null;
+      if (!doc.likedBy.includes(String(meId))) {
+        doc.likedBy.push(String(meId));
+        doc.likes += 1;
+        await doc.save();
+      }
+      return { id: String(doc._id), userId: doc.userId, name: doc.name, text: doc.text, date: doc.date, likes: doc.likes, likedBy: doc.likedBy };
     },
   };
 }

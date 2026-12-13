@@ -24,3 +24,12 @@ export const checkin = (slug) =>
   api("/habits/me/checkin", { method: "POST", body: JSON.stringify({ slug }) });
 export const markMemorized = (slug) =>
   api("/habits/me/memorized", { method: "POST", body: JSON.stringify({ slug }) });
+
+export const getLeaderboard = () => api("/community/leaderboard");
+export const toggleFriend = (friendId) =>
+  api("/community/friends", { method: "POST", body: JSON.stringify({ friendId }) });
+export const getFeed = () => api("/community/feed");
+export const createPost = (text) =>
+  api("/community/posts", { method: "POST", body: JSON.stringify({ text }) });
+export const likePost = (id) =>
+  api("/community/posts/" + id + "/like", { method: "POST", body: "{}" });

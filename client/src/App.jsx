@@ -4,6 +4,7 @@ import Home from "./pages/Home.jsx";
 import HabitDetail from "./pages/HabitDetail.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Nawawi from "./pages/Nawawi.jsx";
+import Community from "./pages/Community.jsx";
 import Auth from "./pages/Auth.jsx";
 
 export default function App() {
@@ -83,6 +84,9 @@ export default function App() {
         <button className="link" onClick={() => { setView({ page: "nawawi" }); window.scrollTo(0, 0); }}>
           40 Hadith
         </button>
+        <button className="link" onClick={() => { setView({ page: "community" }); window.scrollTo(0, 0); }}>
+          Community
+        </button>
         <button className="link" onClick={goDashboard}>
           My dashboard
         </button>
@@ -124,6 +128,9 @@ export default function App() {
       )}
       {view.page === "nawawi" && (
         <Nawawi user={user} onNeedAuth={() => setView({ page: "login" })} onProgress={setProgress} />
+      )}
+      {view.page === "community" && (
+        <Community user={user} onNeedAuth={() => setView({ page: "login" })} />
       )}
       {view.page === "dashboard" && (
         <Dashboard user={user} onOpen={openHabit} onGoNawawi={() => { setView({ page: "nawawi" }); window.scrollTo(0, 0); }} />

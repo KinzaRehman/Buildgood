@@ -96,3 +96,6 @@ render.yaml             Render free-tier web service
 
 
 After the seven habit hadiths, the app includes a 40 Hadith of Imam al-Nawawi library (42 hadiths, linked to 40hadithnawawi.com for full text and commentary) with memorization tracking, XP, and badges.
+
+
+Community features: XP leaderboard with medals and levels, add friends and compare XP head to head, a friends-only board, and a community feed with encouragement posts, Ameen reactions, and recent check-ins.

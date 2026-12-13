@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 const { createMemoryStore, createMongoStore, hashPassword } = require("./db/store");
 const { authRoutes } = require("./routes/auth");
 const { habitRoutes } = require("./routes/habits");
+const { communityRoutes } = require("./routes/community");
 
 const PORT = process.env.PORT || 5001;
 const DEMO_EMAIL = "demo@buildgood.demo";
@@ -53,6 +54,7 @@ async function main() {
   });
   app.use("/api/auth", authRoutes(store));
   app.use("/api/habits", habitRoutes(store));
+  app.use("/api/community", communityRoutes(store));
 
   // Serve the built client in production (single Render web service).
   const distDir = path.join(__dirname, "..", "client", "dist");

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getHabits, getProgress } from "../lib/api";
+import { gameState } from "../lib/game";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -26,6 +27,8 @@ export default function Dashboard({ user, onOpen }) {
   if (!progress) return <p className="muted">Loading…</p>;
 
   const activeHabit = habits.find((h) => h.slug === progress.activeHabit);
+  const game = gameState(progress);
+  const earnedBadges = game.badges.filter((b) => b.earned).length;
 
   return (
     <div>
@@ -39,7 +42,7 @@ export default function Dashboard({ user, onOpen }) {
 
       <div className="stats">
         <div className="stat">
-          <div className="big">{progress.streak}</div>
+          <div className="big">{progress.streak > 0 ? "🔥 " : ""}{progress.streak}</div>
           <div className="cap">day streak</div>
         </div>
         <div className="stat">
@@ -54,6 +57,50 @@ export default function Dashboard({ user, onOpen }) {
           <div className="big green">7</div>
           <div className="cap">habits to explore</div>
         </div>
+      </div>
+
+
+      <div className="level-card">
+        <div className="level-top">
+          <div>
+            <div className="level-title">Level {game.level.level} · {game.level.title}</div>
+            <div className="muted">
+              {game.xp} XP total
+              {game.next
+                ? ` · ${game.next.xp - game.xp} XP to Level ${game.next.level} ${game.next.title}`
+                : " · highest level reached"}
+            </div>
+          </div>
+          <div className="xp-badge">{game.xp} XP</div>
+        </div>
+        <div className="xp-bar">
+          <div className="xp-fill" style={{ width: `${game.pct}%` }} />
+        </div>
+        <div className="muted" style={{ marginTop: 8 }}>
+          Earn XP: check in +10 XP · memorize a hadith +25 XP
+        </div>
+      </div>
+
+      <h2 className="section-title">Today's quests</h2>
+      <div className="quests">
+        {game.quests.map((q) => (
+          <div key={q.id} className={q.done ? "quest done" : "quest"}>
+            <span className="quest-check">{q.done ? "✓" : "○"}</span>
+            <span className="quest-label">{q.label}</span>
+            <span className="quest-xp">+{q.xp} XP</span>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="section-title">Badges ({earnedBadges}/{game.badges.length})</h2>
+      <div className="badges">
+        {game.badges.map((b) => (
+          <div key={b.id} className={b.earned ? "badge earned" : "badge locked"}>
+            <div className="badge-icon">{b.earned ? b.icon : "🔒"}</div>
+            <div className="badge-name">{b.name}</div>
+            <div className="badge-desc">{b.desc}</div>
+          </div>
+        ))}
       </div>
 
       {activeHabit ? (

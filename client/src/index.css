@@ -481,3 +481,101 @@ button {
   font-size: 13px;
   text-align: center;
 }
+
+/* Gamification: levels, quests, badges, confetti */
+.level-card {
+  background: linear-gradient(135deg, #fdf3e3, #f7e8d5);
+  border: 1.5px solid #ecd9bd;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 22px;
+}
+.level-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+.level-title { font-size: 22px; font-weight: 800; }
+.xp-badge {
+  background: #c96f4a;
+  color: #fff;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 8px 16px;
+  white-space: nowrap;
+}
+.xp-bar {
+  height: 16px;
+  background: #efe0c8;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7a9e6e, #e3b505);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+.quests { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.quest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1.5px solid #ead9c2;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-weight: 600;
+}
+.quest.done { background: #eef5ea; border-color: #b9d3ae; }
+.quest.done .quest-label { text-decoration: line-through; color: #5a7a50; }
+.quest-check { font-size: 18px; }
+.quest-label { flex: 1; }
+.quest-xp {
+  background: #fdf3e3;
+  border: 1px solid #ecd9bd;
+  color: #9a6a1f;
+  font-weight: 800;
+  font-size: 13px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.badge {
+  text-align: center;
+  border-radius: 16px;
+  padding: 16px 10px;
+  border: 1.5px solid #ead9c2;
+  background: #fff;
+}
+.badge.earned { background: #fdf6ec; border-color: #e3b505; }
+.badge.locked { opacity: 0.55; filter: grayscale(0.6); }
+.badge-icon { font-size: 30px; margin-bottom: 6px; }
+.badge-name { font-weight: 800; font-size: 14px; }
+.badge-desc { color: #8a7663; font-size: 12px; margin-top: 3px; }
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 999;
+}
+.confetti span {
+  position: absolute;
+  top: -20px;
+  animation-name: confetti-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0.7; }
+}

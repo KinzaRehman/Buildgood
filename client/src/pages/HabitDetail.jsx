@@ -6,6 +6,8 @@ import {
   markMemorized,
   getProgress,
 } from "../lib/api";
+import Confetti from "../components/Confetti";
+import { XP_PER_CHECKIN, XP_PER_HADITH } from "../lib/game";
 
 export default function HabitDetail({ slug, user, onNeedAuth, onProgress }) {
   const [habit, setHabit] = useState(null);
@@ -14,6 +16,7 @@ export default function HabitDetail({ slug, user, onNeedAuth, onProgress }) {
   const [hidden, setHidden] = useState(false);
   const [progress, setProgress] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [burst, setBurst] = useState(0);
 
   useEffect(() => {
     setHabit(null);
@@ -65,10 +68,11 @@ export default function HabitDetail({ slug, user, onNeedAuth, onProgress }) {
       const d = await checkin(slug);
       setProgress(d.progress);
       onProgress(d.progress);
+      if (!d.already) setBurst(Date.now());
       setNotice(
         d.already
           ? "You already checked in today. Nicely done, see you tomorrow."
-          : "Checked in. One more day on your streak."
+          : `Checked in. +${XP_PER_CHECKIN} XP. Streak: ${d.progress.streak} day${d.progress.streak === 1 ? "" : "s"} 🔥`
       );
     } catch (e) {
       setError(e.message);
@@ -85,7 +89,8 @@ export default function HabitDetail({ slug, user, onNeedAuth, onProgress }) {
       const d = await getProgress();
       setProgress(d.progress);
       onProgress(d.progress);
-      setNotice("MashaAllah, memorized. That hadith is yours now.");
+      setBurst(Date.now());
+      setNotice(`MashaAllah, memorized. +${XP_PER_HADITH} XP. That hadith is yours now.`);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -95,6 +100,7 @@ export default function HabitDetail({ slug, user, onNeedAuth, onProgress }) {
 
   return (
     <div>
+      <Confetti burst={burst} />
       <div className="detail-head">
         <span className="pill">One habit at a time</span>
         <h1>{habit.name}</h1>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getHabits } from "../lib/api";
 
-export default function Home({ user, progress, onOpen, onGoDashboard }) {
+export default function Home({ user, progress, onOpen, onGoDashboard, onGoNawawi }) {
   const [habits, setHabits] = useState([]);
   const [error, setError] = useState("");
 
@@ -57,6 +57,23 @@ export default function Home({ user, progress, onOpen, onGoDashboard }) {
             <span className="muted">{h.hadithSource}</span>
           </article>
         ))}
+      </div>
+
+      <div className="level-card" style={{ marginTop: 26 }}>
+        <div className="level-top">
+          <div>
+            <div className="level-title">Then keep going: the 40 Hadith of Imam al-Nawawi</div>
+            <div className="muted">
+              42 short hadiths that cover the whole religion, one at a time,
+              +25 XP each. {user && progress
+                ? `${progress.memorized.filter((m) => m.startsWith("nawawi-")).length} of 42 memorized so far.`
+                : ""}
+            </div>
+          </div>
+          <button className="btn green" onClick={onGoNawawi}>
+            Open the library
+          </button>
+        </div>
       </div>
     </div>
   );

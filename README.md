@@ -93,3 +93,6 @@ server/                 Node + Express backend
   middleware/auth.js    JWT cookie auth
 render.yaml             Render free-tier web service
 ```
+
+
+After the seven habit hadiths, the app includes a 40 Hadith of Imam al-Nawawi library (42 hadiths, linked to 40hadithnawawi.com for full text and commentary) with memorization tracking, XP, and badges.

@@ -42,7 +42,8 @@ function habitRoutes(store) {
   router.post("/me/memorized", requireAuth, async (req, res) => {
     const { slug } = req.body || {};
     const habit = slug ? await store.getHabit(slug) : null;
-    if (!habit) return res.status(400).json({ error: "Pick a real habit first." });
+    const isNawawi = typeof slug === "string" && /^nawawi-([1-9]|[12][0-9]|3[0-9]|4[0-2])$/.test(slug);
+    if (!habit && !isNawawi) return res.status(400).json({ error: "Pick a real habit first." });
     const user = await store.markMemorized(req.userId, slug);
     res.json({ user });
   });

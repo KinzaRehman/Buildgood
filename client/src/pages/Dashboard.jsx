@@ -9,7 +9,7 @@ function dayLabel(dateStr) {
   return DAY_NAMES[d.getUTCDay()];
 }
 
-export default function Dashboard({ user, onOpen }) {
+export default function Dashboard({ user, onOpen, onGoNawawi }) {
   const [habits, setHabits] = useState([]);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState("");
@@ -130,6 +130,23 @@ export default function Dashboard({ user, onOpen }) {
             <span>{d.date.slice(5)}</span>
           </div>
         ))}
+      </div>
+
+      <div className="level-card">
+        <div className="level-top">
+          <div>
+            <div className="level-title">
+              40 Hadith of Imam al-Nawawi: {progress.memorized.filter((m) => m.startsWith("nawawi-")).length}/42
+            </div>
+            <div className="muted">One hadith at a time, +25 XP each.</div>
+          </div>
+          <button className="btn green" onClick={onGoNawawi}>
+            Continue
+          </button>
+        </div>
+        <div className="xp-bar">
+          <div className="xp-fill" style={{ width: `${Math.round((progress.memorized.filter((m) => m.startsWith("nawawi-")).length / 42) * 100)}%` }} />
+        </div>
       </div>
 
       {progress.memorized.length > 0 && (

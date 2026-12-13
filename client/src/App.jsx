@@ -3,6 +3,7 @@ import { getMe, getProgress, logout } from "./lib/api";
 import Home from "./pages/Home.jsx";
 import HabitDetail from "./pages/HabitDetail.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import Nawawi from "./pages/Nawawi.jsx";
 import Auth from "./pages/Auth.jsx";
 
 export default function App() {
@@ -79,6 +80,9 @@ export default function App() {
         <button className="link" onClick={goHome}>
           Habits
         </button>
+        <button className="link" onClick={() => { setView({ page: "nawawi" }); window.scrollTo(0, 0); }}>
+          40 Hadith
+        </button>
         <button className="link" onClick={goDashboard}>
           My dashboard
         </button>
@@ -107,6 +111,7 @@ export default function App() {
           progress={progress}
           onOpen={openHabit}
           onGoDashboard={goDashboard}
+          onGoNawawi={() => { setView({ page: "nawawi" }); window.scrollTo(0, 0); }}
         />
       )}
       {view.page === "habit" && (
@@ -117,7 +122,12 @@ export default function App() {
           onProgress={setProgress}
         />
       )}
-      {view.page === "dashboard" && <Dashboard user={user} onOpen={openHabit} />}
+      {view.page === "nawawi" && (
+        <Nawawi user={user} onNeedAuth={() => setView({ page: "login" })} onProgress={setProgress} />
+      )}
+      {view.page === "dashboard" && (
+        <Dashboard user={user} onOpen={openHabit} onGoNawawi={() => { setView({ page: "nawawi" }); window.scrollTo(0, 0); }} />
+      )}
       {(view.page === "login" || view.page === "signup") && (
         <Auth
           mode={view.page}

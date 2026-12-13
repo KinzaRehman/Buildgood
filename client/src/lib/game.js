@@ -82,6 +82,13 @@ export function gameState(progress) {
       earned: distinctHabits >= 3,
     },
     {
+      id: "nawawi-path",
+      icon: "📚",
+      name: "Nawawi Path",
+      desc: "Memorize 10 Nawawi hadiths",
+      earned: (progress.memorized || []).filter((m) => m.startsWith("nawawi-")).length >= 10,
+    },
+    {
       id: "all-seven",
       icon: "⭐",
       name: "Complete the Sunnah Set",

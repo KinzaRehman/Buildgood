@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NAWAWI } from "../data/nawawi";
-import { getProgress, markMemorized } from "../lib/api";
+import { getProgress, markMemorized, unmarkMemorized } from "../lib/api";
 import { XP_PER_HADITH } from "../lib/game";
 import Confetti from "../components/Confetti";
 
@@ -34,6 +34,21 @@ export default function Nawawi({ user, onNeedAuth, onProgress }) {
       setNotice(
         `MashaAllah, Hadith ${h.n} memorized. +${XP_PER_HADITH} XP. ${doneCount + 1} of 42 done.`
       );
+    } catch (e) {
+      setNotice(e.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function handleUnmemorized(h) {
+    setBusy(h.slug);
+    try {
+      await unmarkMemorized(h.slug);
+      const d = await getProgress();
+      setProgress(d.progress);
+      onProgress(d.progress);
+      setNotice(`Hadith ${h.n} unmarked. Practice it a little more, then mark it again.`);
     } catch (e) {
       setNotice(e.message);
     } finally {
@@ -104,13 +119,21 @@ export default function Nawawi({ user, onNeedAuth, onProgress }) {
                 >
                   Read it
                 </a>
-                {!done && (
+                {!done ? (
                   <button
                     className="btn green"
                     disabled={busy === h.slug}
                     onClick={() => handleMemorized(h)}
                   >
                     I memorized it
+                  </button>
+                ) : (
+                  <button
+                    className="btn ghost"
+                    disabled={busy === h.slug}
+                    onClick={() => handleUnmemorized(h)}
+                  >
+                    Undo
                   </button>
                 )}
               </div>

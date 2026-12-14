@@ -48,6 +48,14 @@ function habitRoutes(store) {
     res.json({ user });
   });
 
+  // Authed: undo a memorized hadith (tapped by mistake).
+  router.post("/me/unmemorized", requireAuth, async (req, res) => {
+    const { slug } = req.body || {};
+    if (!slug) return res.status(400).json({ error: "Pick a real habit first." });
+    const user = await store.removeMemorized(req.userId, slug);
+    res.json({ user });
+  });
+
   // Authed: my progress (streak, totals, weekly view).
   router.get("/me/progress", requireAuth, async (req, res) => {
     const progress = await store.getProgress(req.userId);

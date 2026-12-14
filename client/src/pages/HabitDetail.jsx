@@ -4,6 +4,7 @@ import {
   setActiveHabit,
   checkin,
   markMemorized,
+  unmarkMemorized,
   getProgress,
 } from "../lib/api";
 import Confetti from "../components/Confetti";
@@ -81,6 +82,22 @@ export default function HabitDetail({ slug, user, onNeedAuth, onProgress }) {
     }
   }
 
+  async function handleUnmemorized() {
+    setBusy(true);
+    setError("");
+    try {
+      await unmarkMemorized(slug);
+      const d = await getProgress();
+      setProgress(d.progress);
+      onProgress(d.progress);
+      setNotice("No problem, unmarked. Practice it a little more, then mark it again.");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleMemorized() {
     setBusy(true);
     setError("");
@@ -122,7 +139,14 @@ export default function HabitDetail({ slug, user, onNeedAuth, onProgress }) {
               I memorized it
             </button>
           )}
-          {user && memorized && <span className="pill gold">Hadith memorized</span>}
+          {user && memorized && (
+            <>
+              <span className="pill gold">Hadith memorized</span>
+              <button className="btn ghost" disabled={busy} onClick={handleUnmemorized}>
+                Undo
+              </button>
+            </>
+          )}
         </div>
       </div>
 

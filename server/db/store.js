@@ -168,6 +168,12 @@ function createMemoryStore() {
       if (!user.memorized.includes(slug)) user.memorized.push(slug);
       return publicUser(user);
     },
+    async removeMemorized(userId, slug) {
+      const user = users.get(userId);
+      if (!user) return null;
+      user.memorized = (user.memorized || []).filter((m) => m !== slug);
+      return publicUser(user);
+    },
     async getProgress(userId) {
       const user = users.get(userId);
       if (!user) return null;
@@ -371,6 +377,14 @@ function createMongoStore(mongoose) {
       const doc = await User.findByIdAndUpdate(
         userId,
         { $addToSet: { memorized: slug } },
+        { new: true }
+      );
+      return doc ? toPublic(doc) : null;
+    },
+    async removeMemorized(userId, slug) {
+      const doc = await User.findByIdAndUpdate(
+        userId,
+        { $pull: { memorized: slug } },
         { new: true }
       );
       return doc ? toPublic(doc) : null;

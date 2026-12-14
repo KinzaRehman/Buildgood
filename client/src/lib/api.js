@@ -33,3 +33,6 @@ export const createPost = (text) =>
   api("/community/posts", { method: "POST", body: JSON.stringify({ text }) });
 export const likePost = (id) =>
   api("/community/posts/" + id + "/like", { method: "POST", body: "{}" });
+
+export const unmarkMemorized = (slug) =>
+  api("/habits/me/unmemorized", { method: "POST", body: JSON.stringify({ slug }) });

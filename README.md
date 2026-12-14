@@ -1,5 +1,5 @@
 # Healthy Lifestyle Companion
-
+https://buildgood.onrender.com 
 **Live a healthy lifestyle based on the Sunnah. Pick one habit, take small steps, and memorize a hadith a day.**
 
 A person picks **one** habit to work on — sleep, eating, movement, calm, smiling, patience, or cleanliness. Each habit comes with a short hadith to memorize and three tiny daily steps. Check in once a day, build a streak, XP levels, daily quests, and badges, and when the habit sticks, move on to the next one.
